@@ -22,10 +22,12 @@ public class RootCauseController {
     }
 
     @PostMapping("/diagnose")
-    public ResponseEntity<ResponseData<List<RootCause>>> diagnose(@PathVariable String faultId,
-                                                                   @Valid @RequestBody DiagnoseRequest req) {
+    public ResponseEntity<ResponseData<RootCause>> diagnose(@PathVariable String faultId,
+                                                             @Valid @RequestBody DiagnoseRequest req) {
         List<RootCause> rootCauses = rootCauseService.diagnose(faultId, req);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ResponseData.ok(rootCauses));
+        // contract.md: 响应 data 为单个 RootCause，取规则引擎生成的第一条
+        RootCause first = rootCauses.isEmpty() ? null : rootCauses.get(0);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ResponseData.ok(first));
     }
 
     @GetMapping("/rootcauses")

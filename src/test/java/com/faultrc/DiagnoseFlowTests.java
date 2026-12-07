@@ -76,10 +76,10 @@ class DiagnoseFlowTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(diagnoseBody)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data").isArray())
-                .andExpect(jsonPath("$.data[0].category").value("infra"))
-                .andExpect(jsonPath("$.data[0].title").exists())
-                .andExpect(jsonPath("$.data[0].confidence").value(0.85))
+                .andExpect(jsonPath("$.data.category").value("infra"))
+                .andExpect(jsonPath("$.data.title").exists())
+                .andExpect(jsonPath("$.data.confidence").value(0.85))
+                .andExpect(jsonPath("$.data.faultId").value(faultId))
                 .andReturn();
 
         assertThat(diagnoseResult.getResponse().getContentAsString()).contains("\"category\":\"infra\"");
@@ -93,11 +93,12 @@ class DiagnoseFlowTests {
 
         mockMvc.perform(get("/faults/" + faultId + "/timeline"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].type").value("created"))
-                .andExpect(jsonPath("$.data[1].type").value("symptom_observed"))
-                .andExpect(jsonPath("$.data[2].type").value("evidence_added"))
-                .andExpect(jsonPath("$.data[3].type").value("diagnose_started"))
-                .andExpect(jsonPath("$.data[4].type").value("diagnose_finished"));
+                .andExpect(jsonPath("$.data.items").isArray())
+                .andExpect(jsonPath("$.data.items[0].type").value("created"))
+                .andExpect(jsonPath("$.data.items[1].type").value("symptom_observed"))
+                .andExpect(jsonPath("$.data.items[2].type").value("evidence_added"))
+                .andExpect(jsonPath("$.data.items[3].type").value("diagnose_started"))
+                .andExpect(jsonPath("$.data.items[4].type").value("diagnose_finished"));
     }
 
     @Test
@@ -175,7 +176,7 @@ class DiagnoseFlowTests {
                         .content(objectMapper.writeValueAsString(diagnoseBody)))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String rootCauseId = extractArrayElementId(rcResult, 0, "id");
+        String rootCauseId = extractDataId(rcResult, "id");
 
         Map<String, Object> resolutionBody = Map.of(
                 "rootCauseId", rootCauseId,
